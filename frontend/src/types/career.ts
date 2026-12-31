@@ -7,7 +7,7 @@ export interface UserProfileRequest {
   current_role_or_field: string;
   degree_pursuing_or_completed?: string | null;
   current_skills: string[];
-  horizon_years: 3 | 4;
+  horizon_years: number;
   region: RegionCode;
   goal?: string | null;
 }

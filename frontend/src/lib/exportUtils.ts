@@ -22,7 +22,7 @@ function slugify(value: string): string {
 export function downloadMarkdownReport(
   report: CareerAnalysisReport,
   roleOrField: string,
-  horizonYears: 3 | 4
+  horizonYears: number
 ) {
   const lines: string[] = [
     `# Career Outlook Report: ${roleOrField} (${horizonYears}-Year Horizon)`,

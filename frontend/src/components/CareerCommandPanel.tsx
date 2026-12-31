@@ -45,6 +45,27 @@ const REGION_OPTIONS: Array<{ id: RegionCode; label: string }> = [
   { id: "eu", label: "EU" },
 ];
 
+const SUGGESTED_SKILLS = [
+  // Tech & Engineering
+  "Python", "JavaScript", "TypeScript", "React", "Next.js", "Node.js", "SQL", "PostgreSQL",
+  "FastAPI", "Django", "Java", "C++", "Go", "Rust", "Docker", "Kubernetes", "AWS", "Azure",
+  "Git", "HTML", "CSS", "Tailwind CSS", "Machine Learning", "Deep Learning", "PyTorch",
+  "TensorFlow", "LLM Engineering", "Data Analysis", "Power BI", "Tableau", "Cybersecurity",
+  "DevOps", "Cloud Architecture", "Mobile Development", "Flutter", "Swift",
+  // Design & Creative
+  "Figma", "UI/UX Design", "Photoshop", "Illustrator", "After Effects", "Premiere Pro",
+  "Brand Identity", "3D Modeling", "Blender", "Motion Graphics", "Copywriting", "Video Editing",
+  // Business, Finance & Marketing
+  "Excel", "Financial Modeling", "Accounting", "Bookkeeping", "Taxation", "Auditing",
+  "SAP", "QuickBooks", "Project Management", "Agile", "Scrum", "Product Management",
+  "Digital Marketing", "SEO", "Google Ads", "Content Strategy", "Social Media Marketing",
+  "Sales", "CRM", "Salesforce", "Business Analysis", "Supply Chain", "HR Management",
+  // Healthcare, Law & Education
+  "Clinical Research", "Medical Coding", "Patient Care", "Pharmacology", "Healthcare IT",
+  "Legal Research", "Contract Drafting", "Compliance", "Teaching", "Curriculum Design",
+  "Technical Writing", "Public Speaking", "Research", "AutoCAD", "SolidWorks", "MATLAB",
+];
+
 const QUICK_FOLLOWUPS = [
   "How many hours per week will this plan take?",
   "Are there free alternatives to these courses?",
@@ -128,7 +149,8 @@ export function CareerCommandPanel() {
   const [degree, setDegree] = useState("BS Computer Science");
   const [skills, setSkills] = useState<string[]>(["Python", "HTML", "CSS", "Git"]);
   const [skillInput, setSkillInput] = useState("");
-  const [horizon, setHorizon] = useState<3 | 4>(4);
+  const [horizon, setHorizon] = useState<number>(4);
+  const [customHorizon, setCustomHorizon] = useState(false);
   const [region, setRegion] = useState<RegionCode>("global");
   const [goal, setGoal] = useState(
     "Avoid entry-level AI displacement and target high-growth engineering roles."
@@ -166,8 +188,9 @@ export function CareerCommandPanel() {
     };
   }, [loading]);
 
-  const addSkill = () => {
-    const cleaned = skillInput
+  const addSkill = (value?: string) => {
+    const raw = value ?? skillInput;
+    const cleaned = raw
       .split(",")
       .map((s) => s.trim())
       .filter((s) => s.length > 0 && !skills.includes(s));
@@ -176,6 +199,15 @@ export function CareerCommandPanel() {
     }
     setSkillInput("");
   };
+
+  const filteredSuggestions =
+    skillInput.trim().length > 0
+      ? SUGGESTED_SKILLS.filter(
+          (s) =>
+            s.toLowerCase().includes(skillInput.trim().toLowerCase()) &&
+            !skills.includes(s)
+        ).slice(0, 6)
+      : [];
 
   const removeSkill = (target: string) => {
     setSkills((prev) => prev.filter((s) => s !== target));
@@ -466,7 +498,7 @@ export function CareerCommandPanel() {
             </div>
 
             {/* Skills */}
-            <div>
+            <div className="relative">
               <label className="block text-[12px] text-[#8E9299] mb-1">
                 Current skills
               </label>
@@ -481,18 +513,33 @@ export function CareerCommandPanel() {
                       addSkill();
                     }
                   }}
-                  placeholder="Add skill & press Enter"
+                  placeholder="Type any skill (e.g. Python, Excel, Figma)..."
                   className="flex-1 rounded-[4px] border border-[#232426] bg-[#151617] px-3 py-1.5 text-[13px] text-[#F0F1F2] placeholder-[#454A51] focus:border-[#5E6BFF] focus:outline-none"
                 />
                 <button
                   type="button"
-                  onClick={addSkill}
+                  onClick={() => addSkill()}
                   className="inline-flex items-center justify-center rounded-[4px] border border-[#232426] bg-[#151617] px-2.5 text-[#F0F1F2] hover:bg-[#191A1C]"
                   aria-label="Add skill"
                 >
                   <Plus className="h-4 w-4" />
                 </button>
               </div>
+              {filteredSuggestions.length > 0 && (
+                <div className="absolute z-20 mt-1 w-full rounded-[4px] border border-[#232426] bg-[#151617] shadow-lg">
+                  {filteredSuggestions.map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => addSkill(s)}
+                      className="flex w-full items-center justify-between px-3 py-1.5 text-left text-[12px] text-[#F0F1F2] hover:bg-[#191A1C]"
+                    >
+                      <span>{s}</span>
+                      <span className="text-[11px] text-[#6E737B]">+ Add</span>
+                    </button>
+                  ))}
+                </div>
+              )}
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {skills.map((skill) => (
                   <span
@@ -517,24 +564,52 @@ export function CareerCommandPanel() {
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="block text-[12px] text-[#8E9299] mb-1">
-                  Horizon
+                  Horizon (Years)
                 </label>
-                <div className="grid grid-cols-2 gap-1.5">
+                <div className="grid grid-cols-3 gap-1">
                   {([3, 4] as const).map((yr) => (
                     <button
                       key={yr}
                       type="button"
-                      onClick={() => setHorizon(yr)}
-                      className={`rounded-[4px] border px-2 py-1.5 text-[12px] font-medium transition-colors ${
-                        horizon === yr
+                      onClick={() => {
+                        setCustomHorizon(false);
+                        setHorizon(yr);
+                      }}
+                      className={`rounded-[4px] border px-1.5 py-1.5 text-[12px] font-medium transition-colors ${
+                        !customHorizon && horizon === yr
                           ? "border-[#17B7C8] bg-[#17B7C8]/10 text-[#17B7C8]"
                           : "border-[#232426] bg-[#151617] text-[#8E9299] hover:text-[#F0F1F2]"
                       }`}
                     >
-                      {yr} Yr
+                      {yr}Y
                     </button>
                   ))}
+                  <button
+                    type="button"
+                    onClick={() => setCustomHorizon(true)}
+                    className={`rounded-[4px] border px-1.5 py-1.5 text-[11px] font-medium transition-colors ${
+                      customHorizon
+                        ? "border-[#17B7C8] bg-[#17B7C8]/10 text-[#17B7C8]"
+                        : "border-[#232426] bg-[#151617] text-[#8E9299] hover:text-[#F0F1F2]"
+                    }`}
+                  >
+                    Custom
+                  </button>
                 </div>
+                {customHorizon && (
+                  <input
+                    type="number"
+                    min={1}
+                    max={10}
+                    value={horizon}
+                    onChange={(e) => {
+                      const val = Math.max(1, Math.min(10, Number(e.target.value) || 1));
+                      setHorizon(val);
+                    }}
+                    placeholder="1–10"
+                    className="mt-1.5 w-full rounded-[4px] border border-[#17B7C8]/60 bg-[#151617] px-2.5 py-1 text-[12px] text-[#F0F1F2] focus:outline-none"
+                  />
+                )}
               </div>
 
               <div>

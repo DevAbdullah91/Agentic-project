@@ -29,9 +29,11 @@ class UserProfileRequest(BaseModel):
         max_length=20,
         description="List of the user's current technical or domain skills.",
     )
-    horizon_years: Literal[3, 4] = Field(
+    horizon_years: int = Field(
         default=4,
-        description="Forecast horizon in years (3 or 4 years).",
+        ge=1,
+        le=10,
+        description="Forecast horizon in years (1 to 10 years).",
     )
     region: RegionCode = Field(
         default="global",
