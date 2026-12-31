@@ -113,8 +113,8 @@ async def analyze_career_stream(request: Request, profile: UserProfileRequest) -
                     report_obj = CareerAnalysisReport.model_validate(event["data"])
                     analysis_cache.set(cache_key, report_obj)
                 yield f"data: {json.dumps(event)}\n\n"
-        except Exception as exc:
-            yield f"data: {json.dumps({'type': 'error', 'detail': str(exc)})}\n\n"
+        except Exception:
+            yield f"data: {json.dumps({'type': 'error', 'detail': 'Analysis could not be completed. Please try again.'})}\n\n"
 
     return StreamingResponse(
         event_generator(),

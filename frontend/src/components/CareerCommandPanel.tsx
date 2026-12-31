@@ -271,12 +271,8 @@ export function CareerCommandPanel() {
           }
         }
       }
-    } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "Failed to reach backend API.";
-      setError(
-        `${message} — Make sure FastAPI is running on ${API_BASE} and backend/.env has your 9Router + Search keys.`
-      );
+    } catch {
+      setError("We couldn't complete your analysis right now. Please try again in a moment.");
     } finally {
       setLoading(false);
     }
