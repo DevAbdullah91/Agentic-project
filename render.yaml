@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: career-outlook-backend
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: APP_ENV
+        value: production
+      - key: SEARCH_PROVIDER
+        value: serper
+      - key: NINE_ROUTER_MODEL
+        value: ag/gemini-3-flash
+      - key: CORS_ORIGINS
+        value: https://frontend-five-umber-60.vercel.app,http://localhost:3000
+      - key: NINE_ROUTER_BASE_URL
+        sync: false
+      - key: NINE_ROUTER_API_KEY
+        sync: false
+      - key: SERPER_API_KEY
+        sync: false
+      - key: YOUTUBE_API_KEY
+        sync: false

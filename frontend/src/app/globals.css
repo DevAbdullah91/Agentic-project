@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --page-bg: #070708;
+  --section-bg: #080809;
+  --panel-bg: #0d0e0f;
+  --panel-bg-2: #151617;
+  --panel-bg-3: #191a1c;
+  --line: #232426;
+  --line-soft: #1b1c1e;
+  --text-primary: #f0f1f2;
+  --text-muted: #8e9299;
+  --text-dim: #6e737b;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--page-bg);
+}
+
+.dot-matrix {
+  background-image: radial-gradient(rgba(240, 241, 242, 0.08) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.grid-telemetry {
+  background-image:
+    linear-gradient(to right, rgba(35, 36, 38, 0.45) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(35, 36, 38, 0.45) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
